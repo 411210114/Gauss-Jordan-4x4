@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fortran 4×4 矩陣反矩陣計算</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#17283b;font-family:system-ui,sans-serif;line-height:1.75}main{max-width:940px;margin:auto;padding:28px 16px 60px}header{background:#16334e;color:white;padding:32px;border-radius:12px}h1{font-size:clamp(24px,4vw,36px);line-height:1.3;margin:8px 0}header p{margin:8px 0}section{background:white;border:1px solid #dce4ed;border-radius:12px;padding:24px;margin-top:18px}h2{font-size:22px;margin-top:0;border-bottom:1px solid #dce4ed;padding-bottom:10px}h3{font-size:17px;margin-top:24px}.matrix-wrap{overflow-x:auto;padding:8px 0}.matrix{border-left:2px solid #31465b;border-right:2px solid #31465b;border-radius:5px;border-collapse:separate;border-spacing:0;margin:0 auto;font-variant-numeric:tabular-nums}td{padding:5px 13px;text-align:center;white-space:nowrap}.split{border-left:1px solid #8c9bab}.ops{font-family:monospace;overflow-wrap:anywhere}pre{background:#eef2f7;padding:16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.6}a{color:#075e9b}.download{display:inline-block;background:#16334e;color:white;padding:10px 18px;border-radius:7px;text-decoration:none}.pass{color:#176b43;font-weight:bold}footer{text-align:center;color:#536779;margin-top:24px}@media(max-width:500px){section{padding:16px}td{padding:4px 8px}}</style></head><body><main><header><p>Fortran 數值計算作業</p><h1>使用 gaussj 求 4×4 矩陣的反矩陣</h1><p>Gauss-Jordan 消去法與部分選主元法</p></header>
+<section><h2>一、題目與原始矩陣</h2><p>撰寫 Fortran 程式，使用 gaussj 求出 4×4 矩陣的反矩陣，並驗算 A × A⁻¹ 是否為單位矩陣。</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">4</td><td class="">1</td><td class="">2</td><td class="">0</td></tr><tr><td class="">1</td><td class="">3</td><td class="">0</td><td class="">1</td></tr><tr><td class="">2</td><td class="">0</td><td class="">5</td><td class="">1</td></tr><tr><td class="">0</td><td class="">1</td><td class="">1</td><td class="">2</td></tr></table></div><p>此矩陣的行列式為 55，不為零，因此反矩陣存在。</p></section>
+<section><h2>二、計算原理與過程</h2><p>將 A 與單位矩陣 I 組成增廣矩陣 [A | I]。逐欄選擇絕對值最大的可用主元，必要時交換列，再將主元列除以主元，並消去其他列的同欄元素。當左半部化為 I 時，右半部即為 A⁻¹。本例四次選主元皆不需要交換列。以下以精確分數重現程式的列運算（R 表示列）。</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">4</td><td class="">1</td><td class="">2</td><td class="">0</td><td class="split">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">1</td><td class="">3</td><td class="">0</td><td class="">1</td><td class="split">0</td><td class="">1</td><td class="">0</td><td class="">0</td></tr><tr><td class="">2</td><td class="">0</td><td class="">5</td><td class="">1</td><td class="split">0</td><td class="">0</td><td class="">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="">1</td><td class="">1</td><td class="">2</td><td class="split">0</td><td class="">0</td><td class="">0</td><td class="">1</td></tr></table></div><h3>步驟 1：第 1 欄消去（主元 4）</h3><p class="ops">R1 ← R1 / (4)；R2 ← R2 − (1) R1；R3 ← R3 − (2) R1</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">1</td><td class="">1/4</td><td class="">1/2</td><td class="">0</td><td class="split">1/4</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">11/4</td><td class="">-1/2</td><td class="">1</td><td class="split">-1/4</td><td class="">1</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">-1/2</td><td class="">4</td><td class="">1</td><td class="split">-1/2</td><td class="">0</td><td class="">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="">1</td><td class="">1</td><td class="">2</td><td class="split">0</td><td class="">0</td><td class="">0</td><td class="">1</td></tr></table></div><h3>步驟 2：第 2 欄消去（主元 11/4）</h3><p class="ops">R2 ← R2 / (11/4)；R1 ← R1 − (1/4) R2；R3 ← R3 − (-1/2) R2；R4 ← R4 − (1) R2</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">1</td><td class="">0</td><td class="">6/11</td><td class="">-1/11</td><td class="split">3/11</td><td class="">-1/11</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">1</td><td class="">-2/11</td><td class="">4/11</td><td class="split">-1/11</td><td class="">4/11</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="">43/11</td><td class="">13/11</td><td class="split">-6/11</td><td class="">2/11</td><td class="">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="">13/11</td><td class="">18/11</td><td class="split">1/11</td><td class="">-4/11</td><td class="">0</td><td class="">1</td></tr></table></div><h3>步驟 3：第 3 欄消去（主元 43/11）</h3><p class="ops">R3 ← R3 / (43/11)；R1 ← R1 − (6/11) R3；R2 ← R2 − (-2/11) R3；R4 ← R4 − (13/11) R3</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">1</td><td class="">0</td><td class="">0</td><td class="">-11/43</td><td class="split">15/43</td><td class="">-5/43</td><td class="">-6/43</td><td class="">0</td></tr><tr><td class="">0</td><td class="">1</td><td class="">0</td><td class="">18/43</td><td class="split">-5/43</td><td class="">16/43</td><td class="">2/43</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="">1</td><td class="">13/43</td><td class="split">-6/43</td><td class="">2/43</td><td class="">11/43</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="">0</td><td class="">55/43</td><td class="split">11/43</td><td class="">-18/43</td><td class="">-13/43</td><td class="">1</td></tr></table></div><h3>步驟 4：第 4 欄消去（主元 55/43）</h3><p class="ops">R4 ← R4 / (55/43)；R1 ← R1 − (-11/43) R4；R2 ← R2 − (18/43) R4；R3 ← R3 − (13/43) R4</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="split">2/5</td><td class="">-1/5</td><td class="">-1/5</td><td class="">1/5</td></tr><tr><td class="">0</td><td class="">1</td><td class="">0</td><td class="">0</td><td class="split">-1/5</td><td class="">28/55</td><td class="">8/55</td><td class="">-18/55</td></tr><tr><td class="">0</td><td class="">0</td><td class="">1</td><td class="">0</td><td class="split">-1/5</td><td class="">8/55</td><td class="">18/55</td><td class="">-13/55</td></tr><tr><td class="">0</td><td class="">0</td><td class="">0</td><td class="">1</td><td class="split">1/5</td><td class="">-18/55</td><td class="">-13/55</td><td class="">43/55</td></tr></table></div></section>
+<section><h2>三、反矩陣答案</h2><p>精確答案為下列矩陣乘以 1/55：</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">22</td><td class="">-11</td><td class="">-11</td><td class="">11</td></tr><tr><td class="">-11</td><td class="">28</td><td class="">8</td><td class="">-18</td></tr><tr><td class="">-11</td><td class="">8</td><td class="">18</td><td class="">-13</td></tr><tr><td class="">11</td><td class="">-18</td><td class="">-13</td><td class="">43</td></tr></table></div><p>Fortran 使用 real64 雙精度計算，輸出至小數點後六位，結果見下方。</p></section>
+<section><h2>四、驗算與實際執行結果</h2><p>使用 matmul(a, ainv) 計算 A × A⁻¹，並以 maxval(abs(product - identity)) 求最大元素絕對誤差。精確乘積如下：</p><div class="matrix-wrap"><table class="matrix" aria-label="矩陣"><tr><td class="">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">1</td><td class="">0</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="">1</td><td class="">0</td></tr><tr><td class="">0</td><td class="">0</td><td class="">0</td><td class="">1</td></tr></table></div><pre> Inverse matrix A^(-1):
+    0.400000    -0.200000    -0.200000     0.200000
+   -0.200000     0.509091     0.145455    -0.327273
+   -0.200000     0.145455     0.327273    -0.236364
+    0.200000    -0.327273    -0.236364     0.781818
+ A * A^(-1):
+    1.000000     0.000000    -0.000000     0.000000
+   -0.000000     1.000000    -0.000000     0.000000
+   -0.000000    -0.000000     1.000000     0.000000
+    0.000000    -0.000000    -0.000000     1.000000
+Maximum verification error =   2.2204E-16
+ Verification PASSED.
+</pre><p class="pass">驗算成功：最大誤差 2.2204 × 10⁻¹⁶，小於 10⁻¹⁰。</p><p>以上為原始程式實際編譯執行的輸出；顯示的 −0.000000 是浮點數捨入造成的近零值。</p></section>
+<section><h2>五、Fortran 原始程式</h2><p><a class="download" href="gaussj.f90" download>下載 gaussj.f90</a></p><p>編譯及執行指令：</p><pre>gfortran -std=f2008 -Wall -Wextra -fcheck=all gaussj.f90 -o gaussj
+./gaussj</pre><details><summary>展開完整原始程式碼</summary><pre>program inverse_4x4
+  use iso_fortran_env, only: real64
+  implicit none
+  integer, parameter :: n = 4
+  real(real64) :: a(n,n), ainv(n,n), product(n,n), identity(n,n)
+  real(real64) :: error
+  integer :: i, info
+
+  ! 原始 4x4 矩陣
+  a(1,:) = [4.0_real64, 1.0_real64, 2.0_real64, 0.0_real64]
+  a(2,:) = [1.0_real64, 3.0_real64, 0.0_real64, 1.0_real64]
+  a(3,:) = [2.0_real64, 0.0_real64, 5.0_real64, 1.0_real64]
+  a(4,:) = [0.0_real64, 1.0_real64, 1.0_real64, 2.0_real64]
+
+  call gaussj(a, n, ainv, info)
+  if (info /= 0) then
+    print *, &#x27;Error: matrix is singular.&#x27;
+    stop 1
+  end if
+
+  print *, &#x27;Inverse matrix A^(-1):&#x27;
+  do i = 1, n
+    print &#x27;(4(F12.6,1X))&#x27;, ainv(i,:)
+  end do
+
+  ! 驗算：A * A^(-1) 應等於單位矩陣 I
+  product = matmul(a, ainv)
+  identity = 0.0_real64
+  do i = 1, n
+    identity(i,i) = 1.0_real64
+  end do
+
+  print *, &#x27;A * A^(-1):&#x27;
+  do i = 1, n
+    print &#x27;(4(F12.6,1X))&#x27;, product(i,:)
+  end do
+
+  error = maxval(abs(product - identity))
+  print &#x27;(A,ES12.4)&#x27;, &#x27;Maximum verification error = &#x27;, error
+  if (error &lt; 1.0e-10_real64) then
+    print *, &#x27;Verification PASSED.&#x27;
+  else
+    print *, &#x27;Verification FAILED.&#x27;
+  end if
+
+contains
+
+  subroutine gaussj(matrix, n, inverse, info)
+    ! 使用 Gauss-Jordan 消去法與部分選主元法求反矩陣
+    integer, intent(in) :: n
+    real(real64), intent(in) :: matrix(n,n)
+    real(real64), intent(out) :: inverse(n,n)
+    integer, intent(out) :: info
+    real(real64) :: aug(n,2*n), pivot, factor, temp, largest
+    integer :: i, j, k, pivot_row
+
+    info = 0
+    aug(:,1:n) = matrix
+    aug(:,n+1:2*n) = 0.0_real64
+    do i = 1, n
+      aug(i,n+i) = 1.0_real64
+    end do
+
+    do k = 1, n
+      ! 尋找目前欄位中絕對值最大的主元素
+      pivot_row = k
+      largest = abs(aug(k,k))
+      do i = k+1, n
+        if (abs(aug(i,k)) &gt; largest) then
+          largest = abs(aug(i,k))
+          pivot_row = i
+        end if
+      end do
+
+      if (largest &lt; 1.0e-12_real64) then
+        info = 1
+        return
+      end if
+
+      ! 交換主元素列與目前列
+      if (pivot_row /= k) then
+        do j = 1, 2*n
+          temp = aug(k,j)
+          aug(k,j) = aug(pivot_row,j)
+          aug(pivot_row,j) = temp
+        end do
+      end if
+
+      ! 主元素化為 1
+      pivot = aug(k,k)
+      aug(k,:) = aug(k,:) / pivot
+
+      ! 其他列在第 k 欄化為 0
+      do i = 1, n
+        if (i /= k) then
+          factor = aug(i,k)
+          aug(i,:) = aug(i,:) - factor * aug(k,:)
+        end if
+      end do
+    end do
+
+    inverse = aug(:,n+1:2*n)
+  end subroutine gaussj
+
+end program inverse_4x4
+</pre></details></section><footer>4×4 反矩陣計算與驗算</footer></main></body></html>
